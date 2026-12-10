@@ -36,13 +36,16 @@ class GeminiClient:
         self, rules: list[dict[str, Any]], slot: KeySlot
     ) -> list[dict[str, Any]]:
         url = f"{_GEMINI_BASE_URL}/{slot.model}:generateContent"
+        gen_cfg: dict[str, Any] = {
+            "temperature": 0,
+            "responseMimeType": "application/json",
+        }
+        if "gemini-3" in slot.model:
+            gen_cfg["thinkingConfig"] = {"thinkingLevel": "MINIMAL"}
         body = {
             "systemInstruction": {"parts": [{"text": SYSTEM_PROMPT}]},
             "contents": [{"role": "user", "parts": [{"text": build_batch_prompt(rules)}]}],
-            "generationConfig": {
-                "temperature": 0,
-                "responseMimeType": "application/json",
-            },
+            "generationConfig": gen_cfg,
         }
         headers = {
             "Content-Type": "application/json",
@@ -116,8 +119,6 @@ class GeminiClient:
     async def self_test_keys(self) -> None:
         """Startup background self-test of each key (never logs key values)."""
         for slot in self._pool.slots:
-            if not slot.is_primary:
-                continue
             url = f"{_GEMINI_BASE_URL}/{slot.model}:generateContent"
             try:
                 resp = await self._http.post(
@@ -129,7 +130,10 @@ class GeminiClient:
                     headers={"Content-Type": "application/json", "x-goog-api-key": slot.api_key},
                     timeout=3.0,
                 )
-                if resp.status_code in (401, 403):
+                if resp.status_code in (401, 403, 404) or (
+                    resp.status_code == 400
+                    and ("api_key" in resp.text.lower() or "api key" in resp.text.lower())
+                ):
                     self._pool.mark_dead(slot, f"self-test HTTP {resp.status_code}")
                 elif resp.status_code == 429:
                     self._pool.mark_rate_limited(slot)

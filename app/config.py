@@ -44,10 +44,10 @@ def _load_gemini_keys() -> list[tuple[str, str]]:
 @dataclass(slots=True)
 class Settings:
     gemini_keys: list[tuple[str, str]] = field(default_factory=list)
-    gemini_model_primary: str = "gemini-2.5-flash"
-    gemini_model_fallback: str = "gemini-2.5-flash-lite"
+    gemini_model_primary: str = "gemini-3.5-flash-lite"
+    gemini_model_fallback: str = "gemini-3-flash-preview"
 
-    gemini_timeout_seconds: float = 3.0
+    gemini_timeout_seconds: float = 4.0
     gemini_hedge_after_seconds: float = 2.0
     compile_deadline_seconds: float = 5.0
     request_deadline_seconds: float = 6.5
@@ -67,10 +67,10 @@ class Settings:
         return cls(
             gemini_keys=_load_gemini_keys(),
             gemini_model_primary=os.environ.get("GEMINI_MODEL_PRIMARY", "").strip()
-            or "gemini-2.5-flash",
+            or "gemini-3.5-flash-lite",
             gemini_model_fallback=os.environ.get("GEMINI_MODEL_FALLBACK", "").strip()
-            or "gemini-2.5-flash-lite",
-            gemini_timeout_seconds=_env_float("GEMINI_TIMEOUT_SECONDS", 3.0),
+            or "gemini-3-flash-preview",
+            gemini_timeout_seconds=_env_float("GEMINI_TIMEOUT_SECONDS", 4.0),
             gemini_hedge_after_seconds=_env_float("GEMINI_HEDGE_AFTER_SECONDS", 2.0),
             compile_deadline_seconds=_env_float("COMPILE_DEADLINE_SECONDS", 5.0),
             request_deadline_seconds=_env_float("REQUEST_DEADLINE_SECONDS", 6.5),
