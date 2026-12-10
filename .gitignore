@@ -224,3 +224,6 @@ __marimo__/
 
 # Streamlit
 .streamlit/secrets.toml
+
+# Local deployment notes
+EC2_DEPLOY_INSTRUCTIONS.txt
